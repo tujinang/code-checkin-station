@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>代碼打卡站 · 藍橋杯 B 組備賽中心</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace']
+      },
+      colors: {
+        deep: {
+          950: '#071316',
+          900: '#0B1B20',
+          800: '#10262C',
+          700: '#16333B',
+          600: '#1E4650'
+        },
+        cyanaccent: {
+          300: '#5EEAD4',
+          400: '#2DD4BF',
+          500: '#14B8A6',
+          600: '#0D9488'
+        }
+      }
+    }
+  }
+};
+</script>
+<style>
+  html, body {
+    background-color: #071316;
+    color: #E6F4F1;
+    overflow-x: hidden;
+  }
+  .card-surface {
+    background: #0D2025;
+    border: 1px solid #1B3B44;
+  }
+  .card-nested {
+    background: #09171B;
+    border: 1px solid #16323A;
+  }
+  .tab-active {
+    background: rgba(45, 212, 191, 0.14);
+    color: #5EEAD4;
+    border-color: rgba(45, 212, 191, 0.45);
+  }
+  .tab-idle {
+    background: transparent;
+    color: #94B8BE;
+    border-color: transparent;
+  }
+  .tab-idle:hover {
+    color: #E6F4F1;
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .custom-scroll::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
+  }
+  .custom-scroll::-webkit-scrollbar-track {
+    background: #09171B;
+  }
+  .custom-scroll::-webkit-scrollbar-thumb {
+    background: #1E4650;
+    border-radius: 999px;
+  }
+  .ring-progress {
+    transition: stroke-dashoffset 0.5s ease;
+  }
+</style>
+</head>
+<body class="font-sans antialiased min-h-screen selection:bg-cyanaccent-500/30 selection:text-cyanaccent-300">
+
+  <!-- Top Header & Countdown Bar -->
+  <header class="sticky top-0 z-30 border-b border-[#1B3B44] bg-[#071316]/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-cyanaccent-500/15 border border-cyanaccent-400/35 flex items-center justify-center text-cyanaccent-400 shrink-0">
+          <i data-lucide="terminal" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#E6F4F1] truncate">代碼打卡站 · 藍橋杯 B 組</h1>
+          <p class="text-xs text-[#8BB0B7] truncate">C 語言 → C++ STL → 資料結構與演算法</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-export" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0E2329] hover:bg-[#15323A] text-[#B8D6DC] border border-[#1E444E] transition">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-cyanaccent-400"></i>
+          <span>匯出備份</span>
+        </button>
+        <label for="input-import" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0E2329] hover:bg-[#15323A] text-[#B8D6DC] border border-[#1E444E] transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5 text-cyanaccent-400"></i>
+          <span>匯入還原</span>
+        </label>
+        <input id="input-import" type="file" accept="application/json,.json" class="hidden">
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Registration Alert Banner (collapsible when marked registered) -->
+    <section id="reg-banner" class="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5 sm:mt-0"></i>
+        <div class="text-sm text-amber-100">
+          <span class="font-semibold text-amber-300">第十八屆報名倒數 <span id="reg-days-left" class="font-mono">--</span> 天：</span>
+          截止時間為 <span class="font-mono font-semibold">2026/12/18 14:00</span>（報名費 300 元，需透過學校報名）。
+          <a href="https://dasai.lanqiao.cn/pages/v7/dasai/competition/individual_competition.html" target="_blank" rel="noopener noreferrer" class="underline text-amber-300 hover:text-amber-200 ml-1">查看官網報名須知</a>
+        </div>
+      </div>
+      <button id="btn-toggle-reg" type="button" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 transition">
+        我已完成報名
+      </button>
+    </section>
+
+    <!-- KPI Overview Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="card-surface rounded-xl p-4">
+        <div class="flex items-center justify-between text-xs text-[#8BB0B7] mb-1">
+          <span>距省賽 (2027/04/10)</span>
+          <i data-lucide="calendar-clock" class="w-4 h-4 text-cyanaccent-400"></i>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="kpi-exam-days" class="font-mono text-2xl sm:text-3xl font-bold text-cyanaccent-300">--</span>
+          <span class="text-xs text-[#8BB0B7]">天</span>
+        </div>
+        <a href="https://dasai.lanqiao.cn/notices/3004" target="_blank" rel="noopener noreferrer" class="text-[11px] text-[#6F9AA3] hover:text-cyanaccent-300 underline mt-1 inline-block">週六 9:00–13:00 機考</a>
+      </div>
+
+      <div class="card-surface rounded-xl p-4">
+        <div class="flex items-center justify-between text-xs text-[#8BB0B7] mb-1">
+          <span>連續打卡天數</span>
+          <i data-lucide="flame" class="w-4 h-4 text-amber-400"></i>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="kpi-streak" class="font-mono text-2xl sm:text-3xl font-bold text-[#E6F4F1]">0</span>
+          <span class="text-xs text-[#8BB0B7]">天</span>
+        </div>
+        <p id="kpi-today-status" class="text-[11px] text-[#6F9AA3] mt-1">今日尚未完成打卡</p>
+      </div>
+
+      <div class="card-surface rounded-xl p-4">
+        <div class="flex items-center justify-between text-xs text-[#8BB0B7] mb-1">
+          <span>資源路線完成率</span>
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-cyanaccent-400"></i>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="kpi-res-pct" class="font-mono text-2xl sm:text-3xl font-bold text-[#E6F4F1]">0%</span>
+          <span id="kpi-res-count" class="font-mono text-xs text-[#8BB0B7]">0/17</span>
+        </div>
+        <div class="w-full h-1.5 bg-[#09171B] rounded-full mt-2 overflow-hidden">
+          <div id="kpi-res-bar" class="h-full bg-cyanaccent-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="card-surface rounded-xl p-4">
+        <div class="flex items-center justify-between text-xs text-[#8BB0B7] mb-1">
+          <span>累計刷題與錯題</span>
+          <i data-lucide="code-2" class="w-4 h-4 text-cyanaccent-400"></i>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="kpi-total-problems" class="font-mono text-2xl sm:text-3xl font-bold text-[#E6F4F1]">0</span>
+          <span class="text-xs text-[#8BB0B7]">題</span>
+        </div>
+        <p id="kpi-mistake-todo" class="text-[11px] text-[#6F9AA3] mt-1">待二刷錯題：0 題</p>
+      </div>
+    </section>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="flex items-center gap-2 overflow-x-auto custom-scroll pb-1 border-b border-[#18353D]" aria-label="主功能分頁">
+      <button type="button" data-tab="today" class="nav-tab tab-active shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border transition">
+        <i data-lucide="clock" class="w-4 h-4"></i>
+        <span>今日打卡與計時</span>
+      </button>
+      <button type="button" data-tab="resources" class="nav-tab tab-idle shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border transition">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+        <span>四階段資源庫</span>
+      </button>
+      <button type="button" data-tab="mistakes" class="nav-tab tab-idle shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border transition">
+        <i data-lucide="bookmark-check" class="w-4 h-4"></i>
+        <span>錯題與卡點本</span>
+      </button>
+      <button type="button" data-tab="calendar" class="nav-tab tab-idle shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border transition">
+        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+        <span>打卡日曆統計</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: TODAY CHECK-IN & TIMER -->
+    <section id="panel-today" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left: Timer & 20-Min Stuck Alert -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="card-surface rounded-2xl p-5 flex flex-col items-center text-center">
+          <div class="w-full flex items-center justify-between mb-3">
+            <span id="timer-mode-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-cyanaccent-500/15 text-cyanaccent-300 border border-cyanaccent-400/30">
+              <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+              <span id="timer-label-text">單題 20 分鐘卡關限時</span>
+            </span>
+            <button id="btn-sound-toggle" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-[#94B8BE] hover:text-[#E6F4F1] bg-[#09171B] border border-[#1B3B44] transition" title="切換提示音">
+              <i id="icon-sound" data-lucide="volume-2" class="w-3.5 h-3.5 text-cyanaccent-400"></i>
+              <span id="sound-label">音效開</span>
+            </button>
+          </div>
+
+          <!-- Circular Timer Visual -->
+          <div class="relative w-52 h-52 my-2 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 180 180">
+              <circle cx="90" cy="90" r="80" fill="none" stroke="#132D34" stroke-width="8"></circle>
+              <circle id="timer-ring" class="ring-progress" cx="90" cy="90" r="80" fill="none" stroke="#2DD4BF" stroke-width="8" stroke-linecap="round" stroke-dasharray="502.65" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <div id="timer-display" class="font-mono text-4xl font-bold tracking-tight text-[#E6F4F1]">20:00</div>
+              <div id="timer-substatus" class="text-xs text-[#8BB0B7] mt-1">準備就緒</div>
+            </div>
+          </div>
+
+          <!-- Quick Presets -->
+          <div class="flex flex-wrap items-center justify-center gap-2 mt-2 mb-4">
+            <button type="button" data-preset="20" data-label="單題 20 分鐘卡關限時" data-stuck="true" class="timer-preset px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/35 transition">
+              20m 卡關限時
+            </button>
+            <button type="button" data-preset="30" data-label="看課專注 30 分鐘" data-stuck="false" class="timer-preset px-3 py-1.5 rounded-lg text-xs font-medium bg-[#09171B] hover:bg-[#142F36] text-[#B8D6DC] border border-[#1E444E] transition">
+              30m 看課
+            </button>
+            <button type="button" data-preset="50" data-label="刷題專注 50 分鐘" data-stuck="false" class="timer-preset px-3 py-1.5 rounded-lg text-xs font-medium bg-[#09171B] hover:bg-[#142F36] text-[#B8D6DC] border border-[#1E444E] transition">
+              50m 刷題
+            </button>
+            <button type="button" data-preset="10" data-label="復盤整理 10 分鐘" data-stuck="false" class="timer-preset px-3 py-1.5 rounded-lg text-xs font-medium bg-[#09171B] hover:bg-[#142F36] text-[#B8D6DC] border border-[#1E444E] transition">
+              10m 復盤
+            </button>
+          </div>
+
+          <!-- Timer Controls -->
+          <div class="w-full grid grid-cols-3 gap-2">
+            <button id="btn-timer-start" type="button" class="col-span-2 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold bg-cyanaccent-500 hover:bg-cyanaccent-400 text-[#041417] transition">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span id="timer-start-text">開始計時</span>
+            </button>
+            <button id="btn-timer-reset" type="button" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-sm font-medium bg-[#09171B] hover:bg-[#142F36] text-[#B8D6DC] border border-[#1E444E] transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>重設</span>
+            </button>
+          </div>
+
+          <p class="text-xs text-[#7FA6AE] mt-4 leading-relaxed text-left w-full border-t border-[#16323A] pt-3">
+            <span class="text-amber-300 font-semibold">20 分鐘防死磕規則：</span>寫單題超過 20 分鐘沒思路時，計時結束會主動彈窗提醒你先看題解，理解後關掉題解自己獨立重寫 AC。
+          </p>
+        </div>
+
+        <!-- Daily Check-In Action Card -->
+        <div class="card-surface rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-[#E6F4F1]">今日實戰記錄</h2>
+              <p id="today-date-label" class="font-mono text-xs text-[#8BB0B7] mt-0.5">--</p>
+            </div>
+            <span id="checkin-pill" class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#09171B] text-[#8BB0B7] border border-[#1B3B44]">未打卡</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="card-nested rounded-xl p-3">
+              <div class="text-xs text-[#8BB0B7] mb-1.5">今日學習時長 (分)</div>
+              <div class="flex items-center justify-between">
+                <button id="btn-min-dec" type="button" class="w-7 h-7 rounded-lg bg-[#122B32] hover:bg-[#1A3B44] text-[#E6F4F1] font-mono font-bold transition">-</button>
+                <span id="today-minutes" class="font-mono text-lg font-bold text-cyanaccent-300">0</span>
+                <button id="btn-min-inc" type="button" class="w-7 h-7 rounded-lg bg-[#122B32] hover:bg-[#1A3B44] text-[#E6F4F1] font-mono font-bold transition">+</button>
+              </div>
+            </div>
+
+            <div class="card-nested rounded-xl p-3">
+              <div class="text-xs text-[#8BB0B7] mb-1.5">今日通過題數 (AC)</div>
+              <div class="flex items-center justify-between">
+                <button id="btn-prob-dec" type="button" class="w-7 h-7 rounded-lg bg-[#122B32] hover:bg-[#1A3B44] text-[#E6F4F1] font-mono font-bold transition">-</button>
+                <span id="today-problems" class="font-mono text-lg font-bold text-cyanaccent-300">0</span>
+                <button id="btn-prob-inc" type="button" class="w-7 h-7 rounded-lg bg-[#122B32] hover:bg-[#1A3B44] text-[#E6F4F1] font-mono font-bold transition">+</button>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-checkin-today" type="button" class="w-full py-3 px-4 rounded-xl text-sm font-bold bg-cyanaccent-500/20 hover:bg-cyanaccent-500/30 text-cyanaccent-300 border border-cyanaccent-400/50 transition flex items-center justify-center gap-2">
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            <span id="checkin-btn-text">完成今日打卡</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Daily Schedule Template & Tasks -->
+      <div class="lg:col-span-7 space-y-4">
+        <div class="card-surface rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#18353D]">
+            <div>
+              <h2 class="text-base font-bold text-[#E6F4F1]">今日時間安排模板</h2>
+              <p class="text-xs text-[#8BB0B7] mt-0.5">點擊任務右側「計時」直接載入倒數；勾選完成將自動累加學習時長。</p>
+            </div>
+            <div class="inline-flex rounded-lg bg-[#09171B] p-1 border border-[#1B3B44] shrink-0">
+              <button id="btn-mode-weekday" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold transition">平日 1.5h</button>
+              <button id="btn-mode-weekend" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold transition">週末 3h</button>
+            </div>
+          </div>
+
+          <!-- Task List -->
+          <div id="today-task-list" class="divide-y divide-[#16323A] mt-2"></div>
+
+          <!-- Add Custom Task Form -->
+          <form id="form-add-task" class="mt-4 pt-4 border-t border-[#18353D] flex flex-col sm:flex-row gap-2">
+            <input id="input-task-title" type="text" placeholder="新增今日待辦（例如：刷洛谷入門 3 第 5–8 題）" class="flex-1 px-3 py-2 rounded-lg text-sm bg-[#09171B] border border-[#1D404A] text-[#E6F4F1] placeholder-[#5F878E] focus:outline-none focus:border-cyanaccent-400">
+            <div class="flex gap-2">
+              <input id="input-task-min" type="number" min="5" max="240" value="25" class="w-20 px-3 py-2 rounded-lg text-sm font-mono bg-[#09171B] border border-[#1D404A] text-[#E6F4F1] focus:outline-none focus:border-cyanaccent-400" title="分鐘數">
+              <button type="submit" class="px-4 py-2 rounded-lg text-sm font-semibold bg-cyanaccent-500 hover:bg-cyanaccent-400 text-[#041417] transition shrink-0">新增</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Quick Stage Reminder -->
+        <div class="card-surface rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-[#E6F4F1] flex items-center gap-2">
+              <i data-lucide="compass" class="w-4 h-4 text-cyanaccent-400"></i>
+              <span>目前階段重點提醒</span>
+            </h3>
+            <span id="current-stage-label" class="font-mono text-xs text-cyanaccent-300">階段一：C 語法打通</span>
+          </div>
+          <p id="current-stage-tip" class="text-xs sm:text-sm text-[#9CC0C6] leading-relaxed">
+            先把迴圈變數追蹤與陣列下標徹底練熟：每看 2 集翁愷 C 語言，立刻切到洛谷【入門 3】循環結構或【入門 4】數組寫 3–5 題，用 Dev-C++ 印出中間變數觀察執行流程。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 4-STAGE RESOURCE LIBRARY -->
+    <section id="panel-resources" class="tab-panel hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div id="stage-filters" class="flex flex-wrap items-center gap-2">
+          <button type="button" data-stage="all" class="stage-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">全部階段</button>
+          <button type="button" data-stage="1" class="stage-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">階段一：C 語法</button>
+          <button type="button" data-stage="2" class="stage-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">階段二：C++ STL</button>
+          <button type="button" data-stage="3" class="stage-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">階段三：資料結構與演算法</button>
+          <button type="button" data-stage="4" class="stage-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">階段四：真題與避坑</button>
+        </div>
+
+        <button id="btn-toggle-add-res" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cyanaccent-500/15 hover:bg-cyanaccent-500/25 text-cyanaccent-300 border border-cyanaccent-400/40 transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>新增自訂資源</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Add Resource Form -->
+      <form id="form-add-resource" class="hidden card-surface rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+        <input id="res-title" type="text" required placeholder="資源名稱（例如：B站前綴和專題講解）" class="lg:col-span-4 px-3 py-2 rounded-lg text-sm bg-[#09171B] border border-[#1D404A] text-[#E6F4F1] placeholder-[#5F878E] focus:outline-none focus:border-cyanaccent-400">
+        <input id="res-url" type="url" required placeholder="網址 (https://...)" class="lg:col-span-3 px-3 py-2 rounded-lg text-sm bg-[#09171B] border border-[#1D404A] text-[#E6F4F1] placeholder-[#5F878E] focus:outline-none focus:border-cyanaccent-400">
+        <select id="res-stage" class="lg:col-span-2 px-3 py-2 rounded-lg text-sm bg-[#09171B] border border-[#1D404A] text-[#E6F4F1] focus:outline-none focus:border-cyanaccent-400">
+          <option value="1">階段一：C 語法</option>
+          <option value="2">階段二：C++ STL</option>
+          <option value="3">階段三：演算法</option>
+          <option value="4">階段四：真題衝刺</option>
+        </select>
+        <select id="res-type" class="lg:col-span-2 px-3 py-2 rounded-lg text-sm bg-[#09171B] border border-[#1D404A] text-[#E6F4F1] focus:outline-none focus:border-cyanaccent-400">
+          <option value="video">B站課程</option>
+          <option value="practice">刷題題單</option>
+          <option value="doc">參考手冊</option>
+        </select>
+        <button type="submit" class="lg:col-span-1 px-3 py-2 rounded-lg text-sm font-semibold bg-cyanaccent-500 hover:bg-cyanaccent-400 text-[#041417] transition">儲存</button>
+        <input id="res-note" type="text" placeholder="觀看或跳過提示（選填）" class="sm:col-span-2 lg:col-span-12 px-3 py-2 rounded-lg text-sm bg-[#09171B] border border-[#1D404A] text-[#E6F4F1] placeholder-[#5F878E] focus:outline-none focus:border-cyanaccent-400">
+      </form>
+
+      <!-- Resource List Container -->
+      <div id="resource-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- TAB 3: MISTAKE & STUCK NOTEBOOK -->
+    <section id="panel-mistakes" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Add Mistake Form -->
+      <div class="lg:col-span-4">
+        <form id="form-add-mistake" class="card-surface rounded-2xl p-5 space-y-3.5">
+          <h2 class="text-base font-bold text-[#E6F4F1] flex items-center gap-2">
+            <i data-lucide="pen-line" class="w-4 h-4 text-cyanaccent-400"></i>
+            <span>記錄卡點／錯題</span>
+          </h2>
+          <div>
+            <label for="mistake-title" class="block text-xs text-[#8BB0B7] mb-1">題目名稱或題號</label>
+            <input id="mistake-title" type="text" required placeholder="例如：洛谷 P1047 校門外的樹" class="w-full px-3 py-2 rounded-lg text-sm bg-[#09171B] border border-[#1D404A] text-[#E6F4F1] placeholder-[#5F878E] focus:outline-none focus:border-cyanaccent-400">
+          </div>
+          <div>
+            <label for="mistake-url" class="block text-xs text-[#8BB0B7] mb-1">題目連結（選填）</label>
+            <input id="mistake-url" type="url" placeholder="https://www.luogu.com.cn/problem/..." class="w-full px-3 py-2 rounded-lg text-sm bg-[#09171B] border border-[#1D404A] text-[#E6F4F1] placeholder-[#5F878E] focus:outline-none focus:border-cyanaccent-400">
+          </div>
+          <div>
+            <label for="mistake-tag" class="block text-xs text-[#8BB0B7] mb-1">卡點分類</label>
+            <select id="mistake-tag" class="w-full px-3 py-2 rounded-lg text-sm bg-[#09171B] border border-[#1D404A] text-[#E6F4F1] focus:outline-none focus:border-cyanaccent-400">
+              <option value="迴圈邊界">迴圈邊界</option>
+              <option value="陣列下標">陣列下標</option>
+              <option value="STL 用法">STL 用法</option>
+              <option value="模擬與貪心">模擬與貪心</option>
+              <option value="DFS / BFS">DFS / BFS</option>
+              <option value="動態規劃">動態規劃</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div>
+            <label for="mistake-hint" class="block text-xs text-[#8BB0B7] mb-1">一句話解法提示（方便二刷回想）</label>
+            <textarea id="mistake-hint" rows="3" required placeholder="例如：開長度 L+1 的陣列標記 0/1，注意區間左右端點都要包含（<=）" class="w-full px-3 py-2 rounded-lg text-sm bg-[#09171B] border border-[#1D404A] text-[#E6F4F1] placeholder-[#5F878E] focus:outline-none focus:border-cyanaccent-400"></textarea>
+          </div>
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-cyanaccent-500 hover:bg-cyanaccent-400 text-[#041417] transition">
+            加入待二刷清單
+          </button>
+        </form>
+      </div>
+
+      <!-- Mistake List & Filters -->
+      <div class="lg:col-span-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button type="button" data-mstatus="all" class="mstatus-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">全部</button>
+            <button type="button" data-mstatus="todo" class="mstatus-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">待二刷</button>
+            <button type="button" data-mstatus="mastered" class="mstatus-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">已掌握</button>
+          </div>
+          <select id="filter-mistake-tag" class="px-3 py-1.5 rounded-lg text-xs bg-[#0D2025] border border-[#1B3B44] text-[#B8D6DC] focus:outline-none focus:border-cyanaccent-400">
+            <option value="all">所有標籤</option>
+            <option value="迴圈邊界">迴圈邊界</option>
+            <option value="陣列下標">陣列下標</option>
+            <option value="STL 用法">STL 用法</option>
+            <option value="模擬與貪心">模擬與貪心</option>
+            <option value="DFS / BFS">DFS / BFS</option>
+            <option value="動態規劃">動態規劃</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+
+        <div id="mistake-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CHECK-IN CALENDAR & STATS -->
+    <section id="panel-calendar" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-8 card-surface rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="cal-month-title" class="text-base font-bold font-mono text-[#E6F4F1]">2026 年 11 月</h2>
+          <div class="flex items-center gap-2">
+            <button id="btn-cal-prev" type="button" class="p-1.5 rounded-lg bg-[#09171B] hover:bg-[#142F36] border border-[#1B3B44] text-[#B8D6DC] transition" aria-label="上個月">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-cal-today" type="button" class="px-3 py-1 rounded-lg text-xs font-medium bg-[#09171B] hover:bg-[#142F36] border border-[#1B3B44] text-[#B8D6DC] transition">本月</button>
+            <button id="btn-cal-next" type="button" class="p-1.5 rounded-lg bg-[#09171B] hover:bg-[#142F36] border border-[#1B3B44] text-[#B8D6DC] transition" aria-label="下個月">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-mono text-[#7FA6AE] mb-2">
+          <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+        </div>
+        <div id="cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+
+        <div class="flex items-center justify-end gap-2 mt-4 text-[11px] text-[#7FA6AE]">
+          <span>學習強度：</span>
+          <span class="w-3.5 h-3.5 rounded bg-[#09171B] border border-[#18353D]" title="未打卡"></span>
+          <span class="w-3.5 h-3.5 rounded bg-cyanaccent-600/35 border border-cyanaccent-500/40" title="< 60 分鐘"></span>
+          <span class="w-3.5 h-3.5 rounded bg-cyanaccent-500/60 border border-cyanaccent-400/60" title="60–119 分鐘"></span>
+          <span class="w-3.5 h-3.5 rounded bg-cyanaccent-400 border border-cyanaccent-300" title="120+ 分鐘"></span>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 space-y-4">
+        <div class="card-surface rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-[#E6F4F1]">累計學習統計</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="card-nested rounded-xl p-3">
+              <div class="text-xs text-[#8BB0B7]">累計打卡天數</div>
+              <div id="stat-total-days" class="font-mono text-2xl font-bold text-cyanaccent-300 mt-1">0</div>
+            </div>
+            <div class="card-nested rounded-xl p-3">
+              <div class="text-xs text-[#8BB0B7]">累計學習時長</div>
+              <div id="stat-total-hours" class="font-mono text-2xl font-bold text-[#E6F4F1] mt-1">0.0h</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-surface rounded-2xl p-5 space-y-2">
+          <h3 class="text-sm font-bold text-[#E6F4F1]">選定日期明細</h3>
+          <p id="cal-detail-date" class="font-mono text-xs text-cyanaccent-300">點擊左側日期查看記錄</p>
+          <div id="cal-detail-body" class="text-sm text-[#9CC0C6] pt-1">
+            尚未選擇日期。
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 20-Minute Stuck Alert Modal -->
+  <div id="stuck-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-[#0D2025] border border-amber-400/50 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0">
+          <i data-lucide="bell-ring" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-amber-300">已滿 20 分鐘卡關提醒！</h3>
+          <p class="text-xs text-[#9CC0C6]">別再盲目硬撐，切換到高效率學習模式</p>
+        </div>
+      </div>
+      <p class="text-sm text-[#D6ECE8] leading-relaxed">
+        如果現在還沒有明確解題思路，請立刻<strong class="text-amber-200">打開題解看懂核心邏輯</strong>，接著<strong class="text-cyanaccent-300">關掉題解自己從空白畫面重寫一遍直到 AC</strong>，並把卡住的地方記進錯題本。
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+        <button id="btn-stuck-to-mistake" type="button" class="py-2.5 px-4 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-[#071316] transition">
+          去記錄這題卡點
+        </button>
+        <button id="btn-stuck-more10" type="button" class="py-2.5 px-4 rounded-xl text-sm font-semibold bg-[#132C33] hover:bg-[#1B3C45] text-[#E6F4F1] border border-[#244E59] transition">
+          快寫出來了，加時 10 分鐘
+        </button>
+      </div>
+      <button id="btn-stuck-close" type="button" class="w-full py-1.5 text-xs text-[#7FA6AE] hover:text-[#E6F4F1] transition">關閉視窗</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-xs px-4 py-2.5 rounded-xl bg-[#122D34] border border-cyanaccent-400/45 text-sm text-[#E6F4F1] shadow-xl"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'lanqiao_b_study_hub_v1';
+  const REG_DEADLINE = new Date('2026-12-18T14:00:00+08:00');
+  const EXAM_DATE = new Date('2027-04-10T09:00:00+08:00');
+
+  const DEFAULT_RESOURCES = [
+    {
+      id: 'res-1', stage: 1, type: 'video',
+      title: '浙江大學 翁愷《C語言程序設計》（132P 原版）',
+      url: 'https://www.bilibili.com/video/BV1Ls411w7rx/',
+      note: '主修：從頭看到函式、陣列、字串、結構體與基礎指標；檔案操作與複雜巨集先跳過。',
+      done: false
+    },
+    {
+      id: 'res-2', stage: 1, type: 'video',
+      title: '比特鵬哥《C語言課後作業＋習題解析》',
+      url: 'https://www.bilibili.com/video/BV1HG4y11724/',
+      note: '輔修：跟著一行行拆解題目與除錯，根治迴圈與陣列寫不出的問題。',
+      done: false
+    },
+    {
+      id: 'res-3', stage: 1, type: 'practice',
+      title: '洛谷【入門 3】循環結構（21 題）',
+      url: 'https://www.luogu.com.cn/training/102',
+      note: '邊學邊練：看完迴圈影片當天就來刷，練到能手推每輪變數變化。',
+      done: false
+    },
+    {
+      id: 'res-4', stage: 1, type: 'practice',
+      title: '洛谷【入門 4】數組',
+      url: 'https://www.luogu.com.cn/training/103',
+      note: '邊學邊練：專攻一維／二維陣列下標、計數陣列與邊界判斷。',
+      done: false
+    },
+    {
+      id: 'res-5', stage: 2, type: 'video',
+      title: '《【C++】算法競賽常用 STL 用法》（約 2 小時）',
+      url: 'https://www.bilibili.com/video/BV1L8411y7th/',
+      note: '速成主修：掌握 vector、string、sort、stack、queue、priority_queue、set、map。',
+      done: false
+    },
+    {
+      id: 'res-6', stage: 2, type: 'video',
+      title: '黑馬程序員《C++教程從0到1入門編程》',
+      url: 'https://www.bilibili.com/video/BV1et411b73Z',
+      note: '按需查閱：補看引用 &、結構體與 STL 章節；物件導向（類／繼承／多態）全跳過。',
+      done: false
+    },
+    {
+      id: 'res-7', stage: 3, type: 'video',
+      title: '青島大學 王卓《數據結構與算法基礎》',
+      url: 'https://www.bilibili.com/video/BV1Ts411c7oC/',
+      note: '只看圖解與原理（線性表、堆疊、佇列、樹與圖），不背課本偽代碼，實作改用 STL。',
+      done: false
+    },
+    {
+      id: 'res-8', stage: 3, type: 'video',
+      title: '董曉算法：D02 最短路 Dijkstra 模板',
+      url: 'https://www.bilibili.com/video/BV1Ya411L7gb/',
+      note: '點入主頁按專題補齊二分、前綴和、DFS/BFS 與圖論簡潔競賽模板。',
+      done: false
+    },
+    {
+      id: 'res-9', stage: 3, type: 'video',
+      title: '董曉算法：C129 並查集＋01 背包',
+      url: 'https://www.bilibili.com/video/BV1L142127w2/',
+      note: '藍橋杯 B 組高頻組合考點：先吃透 01 背包與並查集模板。',
+      done: false
+    },
+    {
+      id: 'res-10', stage: 3, type: 'video',
+      title: '董曉算法：D09 倍增 LCA（最近公共祖先）',
+      url: 'https://www.bilibili.com/video/BV1vg41197Xh/',
+      note: '樹上進階題衝刺省一必備，基礎穩固後再看。',
+      done: false
+    },
+    {
+      id: 'res-11', stage: 3, type: 'practice',
+      title: '洛谷【藍橋杯】省一秘訣專題題單',
+      url: 'https://www.luogu.com.cn/training/743042',
+      note: '核心實戰：覆蓋常規模擬、貪心、樸素枚舉、DFS 部分分與基礎 BFS。',
+      done: false
+    },
+    {
+      id: 'res-12', stage: 3, type: 'doc',
+      title: 'OI Wiki 編程競賽知識整合手冊',
+      url: 'https://oi-wiki.org/',
+      note: '隨身字典：忘記時間複雜度、STL 語法或演算法模板時隨時查閱。',
+      done: false
+    },
+    {
+      id: 'res-13', stage: 4, type: 'video',
+      title: '《【打破信息差】藍橋杯從0到1：萌新參賽避坑全攻略》',
+      url: 'https://www.bilibili.com/video/BV1miNczLE7U/',
+      note: '建議第一週就先看完，摸清考場規則、Dev-C++ 環境與拿獎策略。',
+      done: false
+    },
+    {
+      id: 'res-14', stage: 4, type: 'practice',
+      title: '藍橋雲課官方題庫',
+      url: 'https://www.lanqiao.cn/problems/',
+      note: '刷《門牌製作》《分巧克力》《回文日期》《k倍區間》等高頻經典題。',
+      done: false
+    },
+    {
+      id: 'res-15', stage: 4, type: 'practice',
+      title: '藍橋杯歷屆真題卷（官方整理）',
+      url: 'https://www.lanqiao.cn/paper',
+      note: '最後 4 週按 4 小時限時模擬近 5 屆 C/C++ B 組真題，練填空題與暴力騙分。',
+      done: false
+    },
+    {
+      id: 'res-16', stage: 4, type: 'practice',
+      title: '藍橋·算法賽（官方雙週免費線上賽）',
+      url: 'https://www.lanqiao.cn/oj-contest/',
+      note: '每兩週一次、時長 2 小時，考前至少參加 4–6 場訓練抗壓與時間分配。',
+      done: false
+    },
+    {
+      id: 'res-17', stage: 4, type: 'practice',
+      title: '洛谷藍橋杯真題篩選列表',
+      url: 'https://www.luogu.com.cn/problem/list?tag=45&keyword=%E8%93%9D%E6%A1%A5&type=AT%7CB%7CCF%7CP%7CSP%7CUVA&page=1',
+      note: '搭配洛谷免費題解與討論區，對照自己程式碼的邊界漏洞。',
+      done: false
+    }
+  ];
+
+  const TEMPLATE_TASKS = {
+    weekday: [
+      { id: 't-wd-1', title: '看 B 站課程並同步在 Dev-C++ 跟著敲碼', minutes: 30, done: false },
+      { id: 't-wd-2', title: '洛谷／藍橋題單實戰刷題（搭配 20m 卡關限時）', minutes: 50, done: false },
+      { id: 't-wd-3', title: '整理今日卡點寫入錯題本＋回顧昨日錯題', minutes: 10, done: false }
+    ],
+    weekend: [
+      { id: 't-we-1', title: '系統學習新章節影片（補齊語法或演算法模板）', minutes: 45, done: false },
+      { id: 't-we-2', title: '專題集中刷題 4–6 題（或參加藍橋雙週算法賽）', minutes: 105, done: false },
+      { id: 't-we-3', title: '重寫本週「待二刷」錯題＋統整學習筆記', minutes: 30, done: false }
+    ]
+  };
+
+  function getTodayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function isWeekendDate(d) {
+    const day = d.getDay();
+    return day === 0 || day === 6;
+  }
+
+  function cloneTasks(mode) {
+    return TEMPLATE_TASKS[mode].map(t => ({ ...t, id: t.id + '-' + Math.random().toString(36).slice(2, 6) }));
+  }
+
+  function createDefaultState() {
+    const today = getTodayKey();
+    const defaultMode = isWeekendDate(new Date()) ? 'weekend' : 'weekday';
+    return {
+      registered: false,
+      scheduleMode: defaultMode,
+      dailyTasks: {
+        [today]: cloneTasks(defaultMode)
+      },
+      checkIns: {},
+      resources: DEFAULT_RESOURCES.map(r => ({ ...r })),
+      mistakes: []
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultState();
+      const parsed = JSON.parse(raw);
+      const base = createDefaultState();
+      return {
+        registered: Boolean(parsed.registered),
+        scheduleMode: parsed.scheduleMode === 'weekend' ? 'weekend' : 'weekday',
+        dailyTasks: parsed.dailyTasks && typeof parsed.dailyTasks === 'object' ? parsed.dailyTasks : base.dailyTasks,
+        checkIns: parsed.checkIns && typeof parsed.checkIns === 'object' ? parsed.checkIns : {},
+        resources: Array.isArray(parsed.resources) && parsed.resources.length ? parsed.resources : base.resources,
+        mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : []
+      };
+    } catch (e) {
+      return createDefaultState();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // Ignore storage quota or sandbox errors gracefully
+    }
+  }
+
+  let state = loadState();
+  let activeTab = 'today';
+  let activeStageFilter = 'all';
+  let activeMistakeStatus = 'all';
+  let activeMistakeTag = 'all';
+  let calCursor = new Date();
+  calCursor.setDate(1);
+  let selectedCalDate = getTodayKey();
+
+  // Timer state
+  let timerTotalSec = 20 * 60;
+  let timerRemainSec = 20 * 60;
+  let timerRunning = false;
+  let timerIsStuckMode = true;
+  let timerLabel = '單題 20 分鐘卡關限時';
+  let timerIntervalId = null;
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function ensureTodayRecords() {
+    const today = getTodayKey();
+    if (!state.dailyTasks[today]) {
+      state.dailyTasks[today] = cloneTasks(state.scheduleMode);
+    }
+    if (!state.checkIns[today]) {
+      state.checkIns[today] = { checked: false, minutes: 0, problems: 0 };
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(el._tid);
+    el._tid = setTimeout(() => {
+      el.classList.add('hidden');
+    }, 2600);
+  }
+
+  function playChime() {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const notes = [523.25, 659.25, 783.99];
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const start = audioCtx.currentTime + idx * 0.16;
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.14, start + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.36);
+      });
+    } catch (e) {
+      // Audio unavailable
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function computeStreak() {
+    let streak = 0;
+    const d = new Date();
+    const todayKey = getTodayKey();
+    if (!state.checkIns[todayKey] || !state.checkIns[todayKey].checked) {
+      d.setDate(d.getDate() - 1);
+    }
+    while (true) {
+      const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (state.checkIns[k] && state.checkIns[k].checked) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  function getCurrentStageInfo() {
+    const stages = [
+      { id: 1, label: '階段一：C 語法打通', tip: '先把迴圈變數追蹤與陣列下標徹底練熟：每看 2 集翁愷 C 語言，立刻切到洛谷【入門 3】循環結構或【入門 4】數組寫 3–5 題，用 Dev-C++ 印出中間變數觀察執行流程。' },
+      { id: 2, label: '階段二：C++ STL 過渡', tip: '集中 1–2 週學會 vector、string、sort、queue、map、set 等競賽容器，直接跳過物件導向，把寫題速度拉起來。' },
+      { id: 3, label: '階段三：資料結構與演算法', tip: '看王卓圖解建立結構直覺，接著按董曉算法專題逐一吃透二分、前綴和、貪心、DFS/BFS、並查集、背包 DP 與最短路。' },
+      { id: 4, label: '階段四：真題衝刺與暴力騙分', tip: '用 4 小時限時刷近 5 屆 C/C++ B 組真題，優先確保填空題與前段模擬題拿滿，壓軸大題善用 DFS 暴力拿部分分。' }
+    ];
+    for (const st of stages) {
+      const items = state.resources.filter(r => r.stage === st.id);
+      if (items.some(r => !r.done)) return st;
+    }
+    return stages[3];
+  }
+
+  function renderHeaderAndKPIs() {
+    const now = new Date();
+    const regDays = Math.max(0, Math.ceil((REG_DEADLINE - now) / (1000 * 60 * 60 * 24)));
+    const examDays = Math.max(0, Math.ceil((EXAM_DATE - now) / (1000 * 60 * 60 * 24)));
+
+    document.getElementById('reg-days-left').textContent = regDays;
+    document.getElementById('kpi-exam-days').textContent = examDays;
+
+    const regBanner = document.getElementById('reg-banner');
+    if (state.registered) {
+      regBanner.classList.add('hidden');
+    } else {
+      regBanner.classList.remove('hidden');
+    }
+
+    const streak = computeStreak();
+    document.getElementById('kpi-streak').textContent = streak;
+
+    const todayRec = state.checkIns[getTodayKey()] || { checked: false, minutes: 0, problems: 0 };
+    document.getElementById('kpi-today-status').textContent = todayRec.checked
+      ? `今日已打卡 · ${todayRec.minutes} 分鐘 / ${todayRec.problems} 題`
+      : '今日尚未完成打卡';
+
+    const totalRes = state.resources.length;
+    const doneRes = state.resources.filter(r => r.done).length;
+    const pct = totalRes > 0 ? Math.round((doneRes / totalRes) * 100) : 0;
+    document.getElementById('kpi-res-pct').textContent = pct + '%';
+    document.getElementById('kpi-res-count').textContent = `${doneRes}/${totalRes}`;
+    document.getElementById('kpi-res-bar').style.width = pct + '%';
+
+    const totalProblems = Object.values(state.checkIns).reduce((sum, rec) => sum + (Number(rec.problems) || 0), 0);
+    const todoMistakes = state.mistakes.filter(m => m.status === 'todo').length;
+    document.getElementById('kpi-total-problems').textContent = totalProblems;
+    document.getElementById('kpi-mistake-todo').textContent = `待二刷錯題：${todoMistakes} 題`;
+
+    const stInfo = getCurrentStageInfo();
+    document.getElementById('current-stage-label').textContent = stInfo.label;
+    document.getElementById('current-stage-tip').textContent = stInfo.tip;
+  }
+
+  function renderTimer() {
+    const mins = Math.floor(timerRemainSec / 60);
+    const secs = timerRemainSec % 60;
+    document.getElementById('timer-display').textContent =
+      `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    document.getElementById('timer-label-text').textContent = timerLabel;
+
+    const ratio = timerTotalSec > 0 ? timerRemainSec / timerTotalSec : 0;
+    const dash = 502.65 * (1 - ratio);
+    const ring = document.getElementById('timer-ring');
+    ring.style.strokeDashoffset = String(dash);
+    ring.setAttribute('stroke', timerIsStuckMode ? '#F59E0B' : '#2DD4BF');
+
+    document.getElementById('timer-substatus').textContent = timerRunning
+      ? (timerIsStuckMode ? '單題限時進行中…' : '專注計時中…')
+      : (timerRemainSec === 0 ? '時間到！' : '已暫停／準備就緒');
+
+    document.getElementById('timer-start-text').textContent = timerRunning ? '暫停計時' : '開始計時';
+    document.getElementById('sound-label').textContent = soundEnabled ? '音效開' : '音效關';
+  }
+
+  function setTimerPreset(minutes, label, isStuck) {
+    stopTimer();
+    timerTotalSec = minutes * 60;
+    timerRemainSec = minutes * 60;
+    timerLabel = label;
+    timerIsStuckMode = Boolean(isStuck);
+    renderTimer();
+  }
+
+  function stopTimer() {
+    if (timerIntervalId) {
+      clearInterval(timerIntervalId);
+      timerIntervalId = null;
+    }
+    timerRunning = false;
+  }
+
+  function toggleTimer() {
+    if (timerRunning) {
+      stopTimer();
+      renderTimer();
+      return;
+    }
+    if (timerRemainSec <= 0) {
+      timerRemainSec = timerTotalSec;
+    }
+    // Unlock audio context on gesture
+    try {
+      if (soundEnabled && !audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+    } catch (e) {}
+
+    timerRunning = true;
+    renderTimer();
+    timerIntervalId = setInterval(() => {
+      if (timerRemainSec > 0) {
+        timerRemainSec--;
+        renderTimer();
+      }
+      if (timerRemainSec <= 0) {
+        stopTimer();
+        renderTimer();
+        playChime();
+        if (timerIsStuckMode) {
+          document.getElementById('stuck-modal').classList.remove('hidden');
+        } else {
+          const addedMin = Math.round(timerTotalSec / 60);
+          ensureTodayRecords();
+          state.checkIns[getTodayKey()].minutes += addedMin;
+          saveState();
+          renderAll();
+          showToast(`完成「${timerLabel}」，已自動累加 ${addedMin} 分鐘！`);
+        }
+      }
+    }, 1000);
+  }
+
+  function renderTodayPanel() {
+    ensureTodayRecords();
+    const today = getTodayKey();
+    const tasks = state.dailyTasks[today];
+    const rec = state.checkIns[today];
+
+    document.getElementById('today-date-label').textContent = today;
+    document.getElementById('today-minutes').textContent = rec.minutes;
+    document.getElementById('today-problems').textContent = rec.problems;
+
+    const pill = document.getElementById('checkin-pill');
+    const btnCheckin = document.getElementById('btn-checkin-today');
+    const btnText = document.getElementById('checkin-btn-text');
+    if (rec.checked) {
+      pill.textContent = '已完成打卡';
+      pill.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-cyanaccent-500/20 text-cyanaccent-300 border border-cyanaccent-400/45';
+      btnCheckin.className = 'w-full py-3 px-4 rounded-xl text-sm font-bold bg-cyanaccent-500 text-[#041417] hover:bg-cyanaccent-400 transition flex items-center justify-center gap-2';
+      btnText.textContent = '今日已打卡（點擊可取消）';
+    } else {
+      pill.textContent = '尚未打卡';
+      pill.className = 'px-2.5 py-1 rounded-full text-xs font-medium bg-[#09171B] text-[#8BB0B7] border border-[#1B3B44]';
+      btnCheckin.className = 'w-full py-3 px-4 rounded-xl text-sm font-bold bg-cyanaccent-500/20 hover:bg-cyanaccent-500/30 text-cyanaccent-300 border border-cyanaccent-400/50 transition flex items-center justify-center gap-2';
+      btnText.textContent = '完成今日打卡';
+    }
+
+    const wdBtn = document.getElementById('btn-mode-weekday');
+    const weBtn = document.getElementById('btn-mode-weekend');
+    if (state.scheduleMode === 'weekday') {
+      wdBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-cyanaccent-500 text-[#041417] transition';
+      weBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-[#8BB0B7] hover:text-[#E6F4F1] transition';
+    } else {
+      weBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-cyanaccent-500 text-[#041417] transition';
+      wdBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-[#8BB0B7] hover:text-[#E6F4F1] transition';
+    }
+
+    const listEl = document.getElementById('today-task-list');
+    if (!tasks.length) {
+      listEl.innerHTML = `<div class="py-6 text-center text-sm text-[#6F9AA3]">今日還沒有排程，可在下方新增待辦。</div>`;
+      return;
+    }
+
+    listEl.innerHTML = tasks.map(t => `
+      <div class="py-3.5 flex items-center justify-between gap-3">
+        <label class="flex items-start gap-3 cursor-pointer flex-1 min-w-0">
+          <input type="checkbox" data-task-toggle="${escapeHtml(t.id)}" ${t.done ? 'checked' : ''} class="mt-1 w-4 h-4 rounded accent-[#2DD4BF] cursor-pointer shrink-0">
+          <div class="min-w-0">
+            <div class="text-sm font-medium ${t.done ? 'line-through text-[#668B92]' : 'text-[#E6F4F1]'}">${escapeHtml(t.title)}</div>
+            <div class="font-mono text-xs text-[#7FA6AE] mt-0.5">${t.minutes} 分鐘</div>
+          </div>
+        </label>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-task-timer="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[#09171B] hover:bg-cyanaccent-500/20 text-cyanaccent-300 border border-[#1E444E] transition">
+            計時
+          </button>
+          <button type="button" data-task-del="${escapeHtml(t.id)}" class="p-1.5 rounded-lg text-[#6F9AA3] hover:text-rose-300 hover:bg-rose-500/10 transition" title="刪除任務">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderResourcesPanel() {
+    document.querySelectorAll('.stage-filter-btn').forEach(btn => {
+      const active = btn.dataset.stage === activeStageFilter;
+      btn.className = active
+        ? 'stage-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border bg-cyanaccent-500/20 text-cyanaccent-300 border-cyanaccent-400/50 transition'
+        : 'stage-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold border bg-[#0D2025] text-[#94B8BE] border-[#1B3B44] hover:text-[#E6F4F1] transition';
+    });
+
+    const filtered = activeStageFilter === 'all'
+      ? state.resources
+      : state.resources.filter(r => String(r.stage) === activeStageFilter);
+
+    const typeMeta = {
+      video: { label: 'B站課程', cls: 'bg-cyanaccent-500/15 text-cyanaccent-300 border-cyanaccent-400/30' },
+      practice: { label: '刷題題單', cls: 'bg-amber-500/15 text-amber-300 border-amber-400/30' },
+      doc: { label: '參考手冊', cls: 'bg-sky-500/15 text-sky-300 border-sky-400/30' }
+    };
+    const stageNames = { 1: '階段一', 2: '階段二', 3: '階段三', 4: '階段四' };
+
+    const container = document.getElementById('resource-list');
+    if (!filtered.length) {
+      container.innerHTML = `<div class="col-span-full card-surface rounded-2xl p-8 text-center text-sm text-[#7FA6AE]">這個階段目前沒有資源。</div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(r => {
+      const tm = typeMeta[r.type] || typeMeta.doc;
+      const isCustom = String(r.id).startsWith('custom-');
+      return `
+        <article class="card-surface rounded-xl p-4 flex flex-col justify-between gap-3 ${r.done ? 'opacity-70' : ''}">
+          <div class="flex items-start gap-3">
+            <input type="checkbox" data-res-toggle="${escapeHtml(r.id)}" ${r.done ? 'checked' : ''} class="mt-1 w-4 h-4 rounded accent-[#2DD4BF] cursor-pointer shrink-0">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-[#09171B] text-[#8BB0B7] border border-[#1B3B44]">${stageNames[r.stage] || '自訂'}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded border ${tm.cls}">${tm.label}</span>
+              </div>
+              <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="text-sm font-bold text-[#E6F4F1] hover:text-cyanaccent-300 transition inline-flex items-center gap-1 leading-snug">
+                <span class="${r.done ? 'line-through text-[#7FA6AE]' : ''}">${escapeHtml(r.title)}</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5 shrink-0 text-cyanaccent-400"></i>
+              </a>
+              ${r.note ? `<p class="text-xs text-[#8FB3BA] mt-1.5 leading-relaxed">${escapeHtml(r.note)}</p>` : ''}
+            </div>
+          </div>
+          ${isCustom ? `
+          <div class="flex justify-end border-t border-[#16323A] pt-2">
+            <button type="button" data-res-del="${escapeHtml(r.id)}" class="text-xs text-[#7FA6AE] hover:text-rose-300 inline-flex items-center gap-1 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 刪除自訂
+            </button>
+          </div>` : ''}
+        </article>
+      `;
+    }).join('');
+  }
+
+  function renderMistakesPanel() {
+    document.querySelectorAll('.mstatus-btn').forEach(btn => {
+      const active = btn.dataset.mstatus === activeMistakeStatus;
+      btn.className = active
+        ? 'mstatus-btn px-3 py-1.5 rounded-lg text-xs font-semibold border bg-cyanaccent-500/20 text-cyanaccent-300 border-cyanaccent-400/50 transition'
+        : 'mstatus-btn px-3 py-1.5 rounded-lg text-xs font-semibold border bg-[#0D2025] text-[#94B8BE] border-[#1B3B44] hover:text-[#E6F4F1] transition';
+    });
+
+    let list = state.mistakes;
+    if (activeMistakeStatus !== 'all') {
+      list = list.filter(m => m.status === activeMistakeStatus);
+    }
+    if (activeMistakeTag !== 'all') {
+      list = list.filter(m => m.tag === activeMistakeTag);
+    }
+
+    const container = document.getElementById('mistake-list');
+    if (!list.length) {
+      container.innerHTML = `
+        <div class="card-surface rounded-2xl p-8 text-center space-y-2">
+          <div class="text-sm font-semibold text-[#C8E4E0]">目前沒有符合條件的錯題記錄</div>
+          <p class="text-xs text-[#7FA6AE] max-w-md mx-auto leading-relaxed">每當寫題卡超過 20 分鐘或因為邊界條件 WA 時，把題目與一句話思路記在左側，考前集中二刷最有效率。</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = list.map(m => `
+      <div class="card-surface rounded-xl p-4 space-y-2.5">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#09171B] text-cyanaccent-300 border border-[#1E444E]">${escapeHtml(m.tag)}</span>
+              <span class="font-mono text-[11px] text-[#6F9AA3]">${escapeHtml(m.createdAt)}</span>
+            </div>
+            <div class="text-sm font-bold text-[#E6F4F1]">
+              ${m.url
+                ? `<a href="${escapeHtml(m.url)}" target="_blank" rel="noopener noreferrer" class="hover:text-cyanaccent-300 inline-flex items-center gap-1">${escapeHtml(m.title)} <i data-lucide="external-link" class="w-3.5 h-3.5 text-cyanaccent-400"></i></a>`
+                : escapeHtml(m.title)}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" data-mistake-toggle="${escapeHtml(m.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+              m.status === 'mastered'
+                ? 'bg-cyanaccent-500/20 text-cyanaccent-300 border-cyanaccent-400/45'
+                : 'bg-amber-500/15 text-amber-300 border-amber-400/35 hover:bg-amber-500/25'
+            }">
+              ${m.status === 'mastered' ? '已掌握' : '待二刷'}
+            </button>
+            <button type="button" data-mistake-del="${escapeHtml(m.id)}" class="p-1.5 rounded-lg text-[#6F9AA3] hover:text-rose-300 hover:bg-rose-500/10 transition" title="刪除">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+        <p class="text-xs sm:text-sm text-[#A5C6CC] bg-[#09171B] rounded-lg px-3 py-2 border border-[#16323A] leading-relaxed">${escapeHtml(m.hint)}</p>
+      </div>
+    `).join('');
+  }
+
+  function renderCalendarPanel() {
+    const year = calCursor.getFullYear();
+    const month = calCursor.getMonth();
+    document.getElementById('cal-month-title').textContent = `${year} 年 ${String(month + 1).padStart(2, '0')} 月`;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const todayKey = getTodayKey();
+
+    let html = '';
+    for (let i = 0; i < firstDay; i++) {
+      html += `<div class="h-12 rounded-lg bg-transparent"></div>`;
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const rec = state.checkIns[key];
+      let bgCls = 'bg-[#09171B] border-[#16323A] text-[#8BB0B7]';
+      if (rec && rec.checked) {
+        if (rec.minutes >= 120) {
+          bgCls = 'bg-cyanaccent-400 border-cyanaccent-300 text-[#041417] font-bold';
+        } else if (rec.minutes >= 60) {
+          bgCls = 'bg-cyanaccent-500/60 border-cyanaccent-400/60 text-[#E6F4F1] font-semibold';
+        } else {
+          bgCls = 'bg-cyanaccent-600/35 border-cyanaccent-500/45 text-[#E6F4F1] font-medium';
+        }
+      }
+      const isSelected = key === selectedCalDate ? 'ring-2 ring-amber-400' : '';
+      const isToday = key === todayKey ? 'underline decoration-amber-400 underline-offset-4' : '';
+      html += `
+        <button type="button" data-cal-date="${key}" class="h-12 rounded-lg border text-xs font-mono flex flex-col items-center justify-center transition hover:border-cyanaccent-400 ${bgCls} ${isSelected}">
+          <span class="${isToday}">${day}</span>
+          ${rec && rec.checked ? `<span class="text-[10px] opacity-90">${rec.minutes}m</span>` : ''}
+        </button>
+      `;
+    }
+    document.getElementById('cal-grid').innerHTML = html;
+
+    // Totals
+    const entries = Object.values(state.checkIns);
+    const totalDays = entries.filter(e => e.checked).length;
+    const totalMins = entries.reduce((sum, e) => sum + (Number(e.minutes) || 0), 0);
+    document.getElementById('stat-total-days').textContent = totalDays;
+    document.getElementById('stat-total-hours').textContent = (totalMins / 60).toFixed(1) + 'h';
+
+    // Selected day detail
+    document.getElementById('cal-detail-date').textContent = selectedCalDate;
+    const sel = state.checkIns[selectedCalDate];
+    const bodyEl = document.getElementById('cal-detail-body');
+    if (sel && (sel.checked || sel.minutes > 0 || sel.problems > 0)) {
+      bodyEl.innerHTML = `
+        <div class="space-y-1.5">
+          <div>打卡狀態：<strong class="${sel.checked ? 'text-cyanaccent-300' : 'text-amber-300'}">${sel.checked ? '已完成打卡' : '有記錄但未打卡'}</strong></div>
+          <div>學習時長：<span class="font-mono text-[#E6F4F1]">${sel.minutes} 分鐘</span></div>
+          <div>通過題數：<span class="font-mono text-[#E6F4F1]">${sel.problems} 題</span></div>
+        </div>
+      `;
+    } else {
+      bodyEl.textContent = '這天尚無練習記錄。';
+    }
+  }
+
+  function switchTab(tabName) {
+    activeTab = tabName;
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      const isTarget = btn.dataset.tab === tabName;
+      btn.classList.toggle('tab-active', isTarget);
+      btn.classList.toggle('tab-idle', !isTarget);
+    });
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+      panel.classList.toggle('hidden', panel.id !== 'panel-' + tabName);
+    });
+    renderAll();
+  }
+
+  function renderAll() {
+    renderHeaderAndKPIs();
+    renderTimer();
+    renderTodayPanel();
+    renderResourcesPanel();
+    renderMistakesPanel();
+    renderCalendarPanel();
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+  }
+
+  // Event Wiring
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById('btn-toggle-reg').addEventListener('click', () => {
+    state.registered = true;
+    saveState();
+    renderHeaderAndKPIs();
+    showToast('太棒了！已收起報名提醒，專心備賽！');
+  });
+
+  document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    renderTimer();
+    if (soundEnabled) playChime();
+  });
+
+  document.querySelectorAll('.timer-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = Number(btn.dataset.preset) || 20;
+      const lbl = btn.dataset.label || `${m} 分鐘計時`;
+      const stuck = btn.dataset.stuck === 'true';
+      setTimerPreset(m, lbl, stuck);
+    });
+  });
+
+  document.getElementById('btn-timer-start').addEventListener('click', toggleTimer);
+  document.getElementById('btn-timer-reset').addEventListener('click', () => {
+    stopTimer();
+    timerRemainSec = timerTotalSec;
+    renderTimer();
+  });
+
+  // Stuck modal actions
+  document.getElementById('btn-stuck-to-mistake').addEventListener('click', () => {
+    document.getElementById('stuck-modal').classList.add('hidden');
+    switchTab('mistakes');
+    document.getElementById('mistake-title').focus();
+  });
+  document.getElementById('btn-stuck-more10').addEventListener('click', () => {
+    document.getElementById('stuck-modal').classList.add('hidden');
+    setTimerPreset(10, '單題加時 10 分鐘', true);
+    toggleTimer();
+  });
+  document.getElementById('btn-stuck-close').addEventListener('click', () => {
+    document.getElementById('stuck-modal').classList.add('hidden');
+  });
+
+  // Mode Switch (Weekday / Weekend)
+  document.getElementById('btn-mode-weekday').addEventListener('click', () => {
+    state.scheduleMode = 'weekday';
+    state.dailyTasks[getTodayKey()] = cloneTasks('weekday');
+    saveState();
+    renderTodayPanel();
+    if (window.lucide) window.lucide.createIcons();
+    showToast('已套用「平日 1.5 小時」排程模板');
+  });
+
+  document.getElementById('btn-mode-weekend').addEventListener('click', () => {
+    state.scheduleMode = 'weekend';
+    state.dailyTasks[getTodayKey()] = cloneTasks('weekend');
+    saveState();
+    renderTodayPanel();
+    if (window.lucide) window.lucide.createIcons();
+    showToast('已套用「週末 3 小時」排程模板');
+  });
+
+  // Today Tasks Delegation
+  document.getElementById('today-task-list').addEventListener('change', e => {
+    const id = e.target.dataset.taskToggle;
+    if (!id) return;
+    ensureTodayRecords();
+    const today = getTodayKey();
+    const task = state.dailyTasks[today].find(t => t.id === id);
+    if (!task) return;
+    task.done = e.target.checked;
+    if (task.done) {
+      state.checkIns[today].minutes += task.minutes;
+    } else {
+      state.checkIns[today].minutes = Math.max(0, state.checkIns[today].minutes - task.minutes);
+    }
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById('today-task-list').addEventListener('click', e => {
+    const timerBtn = e.target.closest('[data-task-timer]');
+    if (timerBtn) {
+      const id = timerBtn.dataset.taskTimer;
+      const task = (state.dailyTasks[getTodayKey()] || []).find(t => t.id === id);
+      if (task) {
+        setTimerPreset(task.minutes, task.title.slice(0, 14), false);
+        showToast(`已載入「${task.minutes} 分鐘」至左側計時器`);
+      }
+      return;
+    }
+    const delBtn = e.target.closest('[data-task-del]');
+    if (delBtn) {
+      const id = delBtn.dataset.taskDel;
+      const today = getTodayKey();
+      state.dailyTasks[today] = (state.dailyTasks[today] || []).filter(t => t.id !== id);
+      saveState();
+      renderTodayPanel();
+      if (window.lucide) window.lucide.createIcons();
+    }
+  });
+
+  // Add Custom Task
+  document.getElementById('form-add-task').addEventListener('submit', e => {
+    e.preventDefault();
+    const titleEl = document.getElementById('input-task-title');
+    const minEl = document.getElementById('input-task-min');
+    const title = titleEl.value.trim();
+    const minutes = Math.max(5, Math.min(240, Number(minEl.value) || 25));
+    if (!title) return;
+    ensureTodayRecords();
+    state.dailyTasks[getTodayKey()].push({
+      id: 't-custom-' + Date.now(),
+      title,
+      minutes,
+      done: false
+    });
+    titleEl.value = '';
+    saveState();
+    renderTodayPanel();
+    if (window.lucide) window.lucide.createIcons();
+  });
+
+  // Daily counters & check-in
+  document.getElementById('btn-min-dec').addEventListener('click', () => {
+    ensureTodayRecords();
+    state.checkIns[getTodayKey()].minutes = Math.max(0, state.checkIns[getTodayKey()].minutes - 10);
+    saveState();
+    renderAll();
+  });
+  document.getElementById('btn-min-inc').addEventListener('click', () => {
+    ensureTodayRecords();
+    state.checkIns[getTodayKey()].minutes += 10;
+    saveState();
+    renderAll();
+  });
+  document.getElementById('btn-prob-dec').addEventListener('click', () => {
+    ensureTodayRecords();
+    state.checkIns[getTodayKey()].problems = Math.max(0, state.checkIns[getTodayKey()].problems - 1);
+    saveState();
+    renderAll();
+  });
+  document.getElementById('btn-prob-inc').addEventListener('click', () => {
+    ensureTodayRecords();
+    state.checkIns[getTodayKey()].problems += 1;
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById('btn-checkin-today').addEventListener('click', () => {
+    ensureTodayRecords();
+    const today = getTodayKey();
+    const rec = state.checkIns[today];
+    rec.checked = !rec.checked;
+    if (rec.checked && rec.minutes === 0) {
+      rec.minutes = state.scheduleMode === 'weekend' ? 180 : 90;
+    }
+    saveState();
+    renderAll();
+    showToast(rec.checked ? '今日打卡成功！繼續保持節奏！' : '已取消今日打卡狀態');
+  });
+
+  // Resource Filters & Actions
+  document.getElementById('stage-filters').addEventListener('click', e => {
+    const btn = e.target.closest('.stage-filter-btn');
+    if (!btn) return;
+    activeStageFilter = btn.dataset.stage;
+    renderResourcesPanel();
+    if (window.lucide) window.lucide.createIcons();
+  });
+
+  document.getElementById('btn-toggle-add-res').addEventListener('click', () => {
+    document.getElementById('form-add-resource').classList.toggle('hidden');
+  });
+
+  document.getElementById('form-add-resource').addEventListener('submit', e => {
+    e.preventDefault();
+    const title = document.getElementById('res-title').value.trim();
+    const url = document.getElementById('res-url').value.trim();
+    const stage = Number(document.getElementById('res-stage').value) || 1;
+    const type = document.getElementById('res-type').value;
+    const note = document.getElementById('res-note').value.trim();
+    if (!title || !url) return;
+    state.resources.push({
+      id: 'custom-' + Date.now(),
+      stage, type, title, url, note, done: false
+    });
+    e.target.reset();
+    document.getElementById('form-add-resource').classList.add('hidden');
+    saveState();
+    renderAll();
+    showToast('已新增自訂資源！');
+  });
+
+  document.getElementById('resource-list').addEventListener('change', e => {
+    const id = e.target.dataset.resToggle;
+    if (!id) return;
+    const item = state.resources.find(r => r.id === id);
+    if (!item) return;
+    item.done = e.target.checked;
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById('resource-list').addEventListener('click', e => {
+    const delBtn = e.target.closest('[data-res-del]');
+    if (!delBtn) return;
+    const id = delBtn.dataset.resDel;
+    state.resources = state.resources.filter(r => r.id !== id);
+    saveState();
+    renderAll();
+    showToast('已刪除自訂資源');
+  });
+
+  // Mistakes Form & Filters
+  document.getElementById('form-add-mistake').addEventListener('submit', e => {
+    e.preventDefault();
+    const title = document.getElementById('mistake-title').value.trim();
+    const url = document.getElementById('mistake-url').value.trim();
+    const tag = document.getElementById('mistake-tag').value;
+    const hint = document.getElementById('mistake-hint').value.trim();
+    if (!title || !hint) return;
+    state.mistakes.unshift({
+      id: 'm-' + Date.now(),
+      title, url, tag, hint,
+      status: 'todo',
+      createdAt: getTodayKey()
+    });
+    e.target.reset();
+    saveState();
+    renderAll();
+    showToast('已加入待二刷錯題本');
+  });
+
+  document.querySelectorAll('.mstatus-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeMistakeStatus = btn.dataset.mstatus;
+      renderMistakesPanel();
+      if (window.lucide) window.lucide.createIcons();
+    });
+  });
+
+  document.getElementById('filter-mistake-tag').addEventListener('change', e => {
+    activeMistakeTag = e.target.value;
+    renderMistakesPanel();
+    if (window.lucide) window.lucide.createIcons();
+  });
+
+  document.getElementById('mistake-list').addEventListener('click', e => {
+    const toggleBtn = e.target.closest('[data-mistake-toggle]');
+    if (toggleBtn) {
+      const m = state.mistakes.find(x => x.id === toggleBtn.dataset.mistakeToggle);
+      if (m) {
+        m.status = m.status === 'todo' ? 'mastered' : 'todo';
+        saveState();
+        renderAll();
+      }
+      return;
+    }
+    const delBtn = e.target.closest('[data-mistake-del]');
+    if (delBtn) {
+      state.mistakes = state.mistakes.filter(x => x.id !== delBtn.dataset.mistakeDel);
+      saveState();
+      renderAll();
+      showToast('已刪除該筆錯題');
+    }
+  });
+
+  // Calendar Controls
+  document.getElementById('btn-cal-prev').addEventListener('click', () => {
+    calCursor.setMonth(calCursor.getMonth() - 1);
+    renderCalendarPanel();
+  });
+  document.getElementById('btn-cal-next').addEventListener('click', () => {
+    calCursor.setMonth(calCursor.getMonth() + 1);
+    renderCalendarPanel();
+  });
+  document.getElementById('btn-cal-today').addEventListener('click', () => {
+    calCursor = new Date();
+    calCursor.setDate(1);
+    selectedCalDate = getTodayKey();
+    renderCalendarPanel();
+  });
+  document.getElementById('cal-grid').addEventListener('click', e => {
+    const btn = e.target.closest('[data-cal-date]');
+    if (!btn) return;
+    selectedCalDate = btn.dataset.calDate;
+    renderCalendarPanel();
+  });
+
+  // JSON Export & Import
+  document.getElementById('btn-export').addEventListener('click', () => {
+    try {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lanqiao-study-backup-${getTodayKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('已匯出 JSON 備份檔');
+    } catch (e) {
+      showToast('匯出失敗，請重試');
+    }
+  });
+
+  document.getElementById('input-import').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.resources)) {
+          showToast('備份檔格式不正確');
+          return;
+        }
+        state = {
+          registered: Boolean(parsed.registered),
+          scheduleMode: parsed.scheduleMode === 'weekend' ? 'weekend' : 'weekday',
+          dailyTasks: parsed.dailyTasks || {},
+          checkIns: parsed.checkIns || {},
+          resources: parsed.resources,
+          mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : []
+        };
+        saveState();
+        renderAll();
+        showToast('備份資料已成功還原！');
+      } catch (err) {
+        showToast('無法解析 JSON 檔案');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  // Initial Render
+  ensureTodayRecords();
+  renderAll();
+})();
+</script>
+</body>
+</html>
