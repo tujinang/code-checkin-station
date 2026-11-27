@@ -10,14 +10,7 @@
 - **錯題與卡點速記本**：依卡點標籤分類記錄錯題思路，區分「待二刷／已掌握」方便考前複習。
 - **打卡日曆與本機備份**：熱力圖呈現每日練習強度，資料儲存於瀏覽器 `localStorage`，支援一鍵匯出／匯入 JSON 備份。
 
-## 如何使用與部署到 GitHub Pages
 
-1. **本地直接使用**：直接雙擊 `index.html` 用瀏覽器打開即可使用。
-2. **免費部署上線（GitHub Pages）**：
-   - 在 GitHub 新建公開倉庫（建議英文名如 `code-checkin-station`），上傳本目錄下的 `index.html`、`README.md` 與 `LICENSE`。
-   - 進入倉庫的 **Settings → Pages**。
-   - 在 **Build and deployment → Branch** 選擇 `main` 與 `/ (root)`，點擊 **Save**。
-   - 等待 1–2 分鐘即可獲得公開網址：`https://<你的GitHub用戶名>.github.io/<倉庫名>/`。
 
 ## 開源授權
 
